@@ -1,0 +1,54 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+  role     String @default("admin")
+}
+
+model Category {
+  id       String    @id @default(cuid())
+
+  name     String
+  slug     String    @unique
+
+  parentId String?
+
+  parent   Category? @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryTree")
+
+  products Product[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+
+  name        String
+
+  slug        String   @unique
+
+  description String?
+
+  price       Int
+
+  image       String?
+
+  featured    Boolean  @default(false)
+
+  available   Boolean  @default(true)
+
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
